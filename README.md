@@ -1,83 +1,51 @@
-# SmartRoutines
+# ⚙️ SmartRoutines | Advanced Event-Driven Automation Engine
 
-SmartRoutines is a Windows desktop automation app that lets users build routines made of:
-- a **trigger** (when to run), and
-- one or more **actions** (what to run, in sequence).
+SmartRoutines is a robust, high-performance background automation service for Windows, developed using **C# and .NET**. Inspired by sophisticated task schedulers, it empowers users to define complex, automated workflows (Routines) that execute specific Actions based on environmental and systemic Triggers.
 
-The goal is to make repetitive tasks easy to automate from a simple WinForms interface, while keeping the codebase modular and maintainable.
+This project was built from the ground up focusing on **Clean Architecture**, **Multithreading**, and **Design Patterns** to ensure a highly scalable and maintainable codebase.
 
-## Project Idea
+## 🚀 Key Features
+- **Event-Driven Execution:** Monitors system states (e.g., Battery level, Wi-Fi connection, System Idle, Time) and automatically triggers predefined actions.
+- **Precision Background Engine:** A highly optimized, thread-safe heartbeat loop running on background threads ensures sub-second trigger evaluation without blocking the UI.
+- **Concurrent Workflows:** Executes multiple routines simultaneously using `Task.Run` fire-and-forget execution, while respecting a strict `MaxConcurrencyLimit`.
+- **Soft Deletion & Audit Logging:** Tracks execution history comprehensively. Employs EF Core Global Query Filters to support soft deletion for routines and action entries.
 
-The application helps users define daily automations such as launching apps, running task flows, and tracking execution history.
+## 🏗️ Architectural Excellence
 
-Core concepts:
-- **Routine**: The automation definition users create and manage.
-- **Trigger**: The condition/time/event that starts a routine.
-- **ActionEntry**: A single executable step inside a routine.
-- **Automation Engine**: Monitors triggers and executes actions.
-- **Activity Log**: Stores routine execution status and messages.
+The solution follows a strict **N-Tier (Clean Architecture)** design to cleanly separate concerns:
 
-## Architecture Overview
+- **`SmartRoutines.Core`**: The heart of the application. Contains Domain Entities, Interfaces (`IAutomationEngine`, `IAction`, `ITrigger`), Custom Exceptions, and Events. *Zero dependencies on infrastructure.*
+- **`SmartRoutines.Data`**: The persistence layer. Implements **Entity Framework Core**, the **Repository Pattern**, and the **Unit of Work Pattern** for safe transactional database operations.
+- **`SmartRoutines.Logic`**: The brain of the system. Contains the `AutomationEngine`, `TriggerMonitors`, and `ActionExecutors`.
+- **`SmartRoutines.UI`**: The presentation layer (WinForms) handling user interactions and Dependency Injection bootstrapping.
 
-The solution follows an N-Tier style architecture to separate domain, data, business logic, and UI concerns:
+## 🧠 Advanced Engineering & Patterns
 
-- **`SmartRoutines.Core`**: Domain entities, DTOs, enums, exceptions, interfaces, and events.
-- **`SmartRoutines.Data`**: EF Core DbContext, configurations, migrations, repositories, and unit of work.
-- **`SmartRoutines.Logic`**: Services, action executors, trigger monitors, and automation engine orchestration.
-- **`SmartRoutines.UI`**: WinForms entry point, forms, and user controls.
-- **`Test`**: Console-style playground/integration harness for testing flows.
+This project is a showcase of advanced software engineering principles:
 
-## File Structure
+- **Flawless Dependency Injection (DI):** Intelligently avoids "Captive Dependency" memory leaks by utilizing `IServiceScopeFactory` to resolve transient/scoped Database contexts dynamically within a Singleton engine.
+- **Task Management & Cancellation:** Implements `CancellationTokenSource` linking to gracefully manage, interrupt, or stop concurrent background tasks without leaving orphaned threads.
+- **Design Patterns in Action:** 
+  - **Strategy Pattern:** Isolates Action and Trigger execution logic, making the system highly extensible.
+  - **Factory Pattern:** Dynamically instantiates the correct Trigger or Action based on database configurations (`TriggerFactory`).
+  - **Observer Pattern:** Dispatches real-time events (`RoutineStarted`, `LogEmitted`) to keep the UI fully synced with the background engine.
+- **Thread Safety:** Extensively utilizes `ConcurrentDictionary` to safely cache triggers and manage running cancellation tokens across multiple threads.
+
+## 📂 File Structure
 
 ```text
 SmartRoutines/
-|-- README.md
-|-- code_visualization.md
-|-- TriggerConfiguration.cs
-|-- SmartRoutines.Core/
-|   |-- Domain/
-|   |   |-- Entities/
-|   |   |-- Enums/
-|   |   `-- Models/
-|   |-- DTOs/
-|   |-- Events/
-|   |-- Exceptions/
-|   `-- Interfaces/
-|       |-- Data/
-|       `-- Logic/
-|-- SmartRoutines.Data/
-|   |-- Context/
-|   |   |-- SmartRoutinesDbContext.cs
-|   |   `-- SmartRoutinesDbContextFactory.cs
-|   |-- Configurations/
-|   |-- Migrations/
-|   |-- Repositories/
-|   `-- UnitOfWork/
-|-- SmartRoutines.Logic/
-|   |-- ActionExecutors/
-|   |-- AutomationEngine/
-|   |-- Services/
-|   |-- TriggerMonitors/
-|   `-- Utilities/
-|-- SmartRoutines.UI/
-|   |-- Program.cs
-|   |-- appsettings.json
-|   |-- Forms/
-|   `-- Controls/
-`-- Test/
-	|-- Program.cs
-	`-- appsettings.json
+|-- SmartRoutines.Core/         # Interfaces, Domain Models, Events, Exceptions
+|-- SmartRoutines.Data/         # EF Core DbContext, Repositories, UnitOfWork, Migrations
+|-- SmartRoutines.Logic/        # AutomationEngine, ActionExecutors, TriggerMonitors
+|-- SmartRoutines.UI/           # WinForms UI, DI Configuration, AppSettings
+`-- Test/                       # Integration testing harness
 ```
 
-## Important Files
+## 🛠️ Getting Started
 
-- **`SmartRoutines.UI/Program.cs`**: App startup, dependency injection, and main form bootstrapping.
-- **`SmartRoutines.Data/Context/SmartRoutinesDbContext.cs`**: EF Core context and model configuration.
-- **`SmartRoutines.Data/Context/SmartRoutinesDbContextFactory.cs`**: Design-time context factory for migrations.
-- **`SmartRoutines.Logic/AutomationEngine/`**: Runtime orchestration of trigger monitoring and action execution.
-
-## Notes
-
-- Connection string is read from **`SmartRoutines.UI/appsettings.json`** (`DefaultConnection`).
-- EF Core migrations are under **`SmartRoutines.Data/Migrations/`**.
-- See **`code_visualization.md`** for a class-level diagram.
+1. Clone the repository.
+2. Ensure you have the .NET 8 SDK installed.
+3. The database connection string is located in `SmartRoutines.UI/appsettings.json`. Update `DefaultConnection` if necessary.
+4. Run `Update-Database` from the Package Manager Console (targeting the Data project) to apply EF Core migrations.
+5. Set `SmartRoutines.UI` as the Startup Project and run.
